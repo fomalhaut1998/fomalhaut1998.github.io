@@ -675,7 +675,8 @@ html[data-theme="dark"] #fps {
 
 /* 互动挂件与功能分区：沿用 bf-panel 的边框、留白与圆角，不改主题源码。 */
 .beauty-neko-off .neko,
-.beauty-neko-off #myscoll { display:none !important; }
+.beauty-neko-off #myscoll,
+.beauty-fps-off #fps { display:none !important; }
 .settings { container-type:inline-size; }
 .settings .feature-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 22px; }
 .settings .feature-opt { display:flex; align-items:center; justify-content:space-between; gap:12px; min-width:0; min-height:64px; padding:8px 0; cursor:pointer; }
@@ -1045,4 +1046,42 @@ html[data-theme="dark"] #fps {
    不会再溢出到圆角外。字号、卡片高度（352px）都不动。 */
 @media screen and (max-width: 1366px) {
   #recent-posts .article-meta-wrap { line-height: 22px; max-height: 66px; overflow: hidden; }
+}
+
+/* ㉑ 顶栏常驻时侧栏粘性容器（如文章页目录 TOC）让出 60px 导航栏高度，
+   避免向下滚动（无 .nav-visible）时目录顶部被常驻导航栏裁切。
+   --sticky-top 由 beauty-boot.js / settings.js 随「顶栏常驻」开关同步写入（开=76px，关=20px）。 */
+@media screen and (min-width: 900px) {
+  #aside-content > .sticky_layout { top: var(--sticky-top, 76px); }
+  #page-header.nav-visible + .layout > .aside-content > .sticky_layout { top: 76px; }
+}
+
+/* ㉒ 关闭全屏 #web_bg / #page-header 的 imgblur（5px→0px 全屏高斯模糊）动画，避免首屏与换页卡顿 */
+#page-header,
+#web_bg {
+  -webkit-animation: none !important;
+  animation: none !important;
+}
+
+/* ㉓ 原生 IntersectionObserver 卡片入场渐显（配合 source/js/inject/reveal.js）与轻量 PJAX 过渡 */
+.fomal-reveal {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition: opacity .42s cubic-bezier(.22, 1, .36, 1),
+              transform .42s cubic-bezier(.22, 1, .36, 1);
+}
+.fomal-reveal.is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+#body-wrap {
+  transition: opacity .16s ease 0ms;
+}
+#body-wrap.is-pjax-loading {
+  opacity: .72;
+  transition: opacity .16s ease 120ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fomal-reveal { opacity: 1; transform: none; transition: none; }
+  #body-wrap { transition: none; }
 }
